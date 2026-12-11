@@ -29,11 +29,9 @@ copilot:
   # Left blank: resolved via PATH (confirmed present as `copilot`, GitHub
   # Copilot CLI 1.0.124, on this machine).
   executable: ""
-  # Pinned 2026-12-11: confirmed via real usage.json from the AB#12982066
-  # pipeline run that all 3 stages (Planner/Coder/Reviewer) resolved to
-  # this model when left blank. Pinning it explicitly so a future CLI
-  # default change can never silently switch models underneath the agents.
-  model: "gpt-6.1-sol"
+  # Automatic model selection. The CLI currently reports gpt-6.1-sol as
+  # unavailable, so do not pin a model that can make every Planner fail.
+  model: ""
   reasoning_effort: ""
   # 0 = no per-stage cap. Set a positive number to bound spend per stage.
   max_ai_credits: 0
