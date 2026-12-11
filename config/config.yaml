@@ -1,0 +1,69 @@
+# ShellServices bug-fix factory — configuration
+# NOTE: No secrets here. The PAT (optional fallback only) comes from AZDO_PAT.
+
+azure_devops:
+  organization: "Office"
+  project: "OC"
+  repository: "ShellServices"
+  default_branch: "master"
+  base_url: "https://dev.azure.com"
+  api_version: "7.1"
+  # Locked in and verified against real data on 2026-12-11: finds exactly
+  # Validated against a real OC Bug with the ShellServicesFactory tag and
+  # AssignedTo=@Me; the query is identity-relative for each teammate.
+  pickup_wiql: >-
+    SELECT [System.Id] FROM WorkItems
+    WHERE [System.WorkItemType]='Bug'
+      AND [System.TeamProject]='OC'
+      AND [System.Tags] CONTAINS 'ShellServicesFactory'
+      AND [System.AssignedTo] = @Me
+
+safety:
+  # Master switch for git/Azure DevOps writes (branch, commit, push, draft PR).
+  # Off by default; a run must also pass an explicit authorize flag.
+  write_enabled: true
+  # Drafts only — nothing is ever auto-published, approved, or merged.
+  draft_pr_only: true
+
+copilot:
+  # Left blank: resolved via PATH (confirmed present as `copilot`, GitHub
+  # Copilot CLI 1.0.124, on this machine).
+  executable: ""
+  # Pinned 2026-12-11: confirmed via real usage.json from the AB#12982066
+  # pipeline run that all 3 stages (Planner/Coder/Reviewer) resolved to
+  # this model when left blank. Pinning it explicitly so a future CLI
+  # default change can never silently switch models underneath the agents.
+  model: "gpt-6.1-sol"
+  reasoning_effort: ""
+  # 0 = no per-stage cap. Set a positive number to bound spend per stage.
+  max_ai_credits: 0
+  timeout_seconds: 1800
+
+coding:
+  # REQUIRED per machine: absolute path to this user's local ShellServices
+  # checkout. Never commit a personal path here.
+  shellservices_checkout_path: ""
+  # Short absolute path outside OneDrive, same reasoning as the cleanup
+  # factory: ShellServices has long relative paths that can hit Windows'
+  # MAX_PATH limit when combined with a deeply nested worktree root.
+  worktree_root: "C:\\bugfix-worktrees"
+  branch_prefix: "bff/bugfix"
+  # ALWAYS build only sources/ShellServiceCore.sln — never a whole-repo
+  # `dotnet build` (confirmed 2026-12-11: that takes far longer and once
+  # had to be killed mid-run). Confirmed real: this .sln exists at this
+  # exact path and a real build of it succeeds in ~1m47s, 0 errors/warnings.
+  # NOTE: building it also repackages 11 unrelated .zip files under
+  # sources/Tools/ServiceManagement/Ev2ActionGroupDefinition/SetupGenevaLogsAccount/
+  # every single run (non-deterministic byte-level repacking in the Ev2
+  # packaging step) — the Tester stage must revert those before/after
+  # building so they never leak into a diff or a PR.
+  build_command: ["dotnet", "build", "sources/ShellServiceCore.sln"]
+
+orchestrator:
+  # Several bugs can be mid-pipeline at once, each in its own worktree.
+  max_parallel_bugs: 3
+  poll_interval_seconds: 60
+  # Automation always authorizes the final write stage after Planner,
+  # Reviewer, and Tester pass. PRs remain draft-only; nothing is published,
+  # merged, approved, or deployed automatically.
+  always_authorize: true

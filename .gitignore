@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+build/
+dist/
+
+# Local workflow state and disposable credentials/artifacts
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/usage/
+data/copilot-logs/
+reviews/
+
+# Disposable ShellServices worktrees must never be committed
+bugfix-worktrees/

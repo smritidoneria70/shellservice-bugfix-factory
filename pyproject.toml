@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shellservice-bugfix-factory"
+version = "0.1.0"
+description = "Multi-agent (Planner/Coder/Reviewer/Tester/Draft-PR) bug-fix factory for ShellServices, picking up tagged Azure DevOps bugs and running GitHub Copilot CLI locally against a real checkout."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",
+    "PyYAML>=6.0",
+    "azure-identity>=1.15",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "responses>=0.25",
+]
+web = [
+    "uvicorn>=0.27",
+]
+
+[project.scripts]
+bff = "bugfix_factory.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
